@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>report</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="report_files/libs/clipboard/clipboard.min.js"></script>
+<script src="report_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="report_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="report_files/libs/quarto-html/popper.min.js"></script>
+<script src="report_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="report_files/libs/quarto-html/anchor.min.js"></script>
+<link href="report_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="report_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="report_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="report_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="report_files/libs/bootstrap/bootstrap-215b371544c282197b31c8aa00ce3677.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+
+
+
+<section id="what-is-the-alignment-problem" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-the-alignment-problem">What Is the Alignment Problem?</h2>
+<p>The world is becoming increasingly automated by the deployment of rapidly advancing AI models, and while this seems promising and exciting in many ways, we must ask ourselves whether AI is advancing at a rate that is outpacing our ability to understand and control these machines.</p>
+<p>In Brian Christian’s <em>The Alignment Problem</em>, he raises an interesting question: if a machine learning model becomes increasingly capable, does that necessarily mean it is more aligned with the purpose we intended it to accomplish?</p>
+<p>Making ML models behave in ways that reflect human goals and values is a surprisingly non-trivial problem that is deeper than adjusting a model’s parameters to optimize some mathematical objective. For starters, how would we even encode human values and goals in a statistically and mathematically rigorous way? Is it even possible to have a machine learn how to adequately reflect the world when it is trained on data that is a product of human biases and limitations? And once that model is trained, especially with black-box deep neural networks, how do we understand the why behind its decisions and predictions? Can an ML model correctly imitate intended behavior without actually learning what we intended it to learn?</p>
+<p>Ultimately, at its core, the alignment problem is a question of whether the objectives we give our ML models to optimize actually represent what we really want them to learn and accomplish (13).</p>
+</section>
+<section id="representation-learning-the-right-things" class="level2">
+<h2 class="anchored" data-anchor-id="representation-learning-the-right-things">Representation: Learning the Right Things</h2>
+<p>Machine learning models learn statistical patterns and relationships from data, but Christian brings up an important distinction between learning to recognize a pattern and learning to recognize what that pattern is supposed to represent. For example, an ML model can make incredibly accurate predictions while relying on relationships that have little to do with the underlying problem.</p>
+<p>Around 2015, when computer vision was seeing significant progress, a pair of dermatologists, Justin Ko and Roberto Novoa, utilized some computer vision models to detect several kinds of skin cancer (and the lack of skin cancer) from images of skin lesions (104). To test this diagnosis model, they compared its accuracy to that of 25 dermatologists, and the computer vision model outperformed them (104). However, they later discovered that if a skin lesion image contained a ruler, the model was much more likely to classify the lesion as cancerous (105).</p>
+<p>What is particularly interesting in this example is that the model wasn’t underperforming. In fact, it was diagnosing skin cancer way more accurately than the humans could. The problem, though, is that it learned to associate rulers with skin cancer, something that isn’t medically related to skin cancer in any meaningful way. It learned a quirk in the training data and not an accurate representation of the world. This highlights a limitation in evaluating an ML model solely on its prediction accuracy–a model can have incredible test accuracy but still fail to learn meaningful and relevant relationships related to its main purpose.</p>
+<p>So while our ML and optimization algorithms may become more and more advanced, that doesn’t necessarily guarantee that the resulting model actually learns what we want it to learn. As data scientists, the quality of our training data plays a huge role in the patterns that our models actually learn, and predictive accuracy (or any standard performance metric) on its own does not tell us whether the model has learned the right patterns. We need to be extra careful about the relationships our models learn from training data and whether those relationships remain reliable in data that it has never seen.</p>
+</section>
+<section id="rewards-optimizing-the-right-goals" class="level2">
+<h2 class="anchored" data-anchor-id="rewards-optimizing-the-right-goals">Rewards: Optimizing the Right Goals</h2>
+<p>Learning an accurate representation of the world is only one part of the battle, though. Even if a model learns meaningful relationships from data, we still need to consider what our ML models will do with that knowledge. This brings us another challenge of the alignment problem that Christian explores: how do we ensure that ML models accomplish the objectives that we actually want them to accomplish?</p>
+<p>Many reinforcement learning models learn to accomplish a task through optimizing some kind of reward function, but Christian highlights that the reward function is only a mathematical representation of what we want to accomplish–it is simply a proxy for its actual intended goal.</p>
+<p>Christian brings up an example involving a researcher, Dario Amodei, working on a general-purpose AI that can play a multitude of computer games with human-level skill (9). Amodei found that in one game involving a boat race, his AI model was repeatedly doing donuts in the water instead of racing to the finish line (10). His model found a loophole in the reward function he wanted his model to optimize–maximizing the reward that Amodei defined wasn’t an adequate proxy for racing a boat with skill.</p>
+<p>As data scientists, this is another interesting idea because it highlights, a second time, that even with more sophisticated algorithms, a machine won’t necessarily be better at accomplishing what we want it to do. Maximizing a reward is not equivalent to accomplishing a specific goal, and formulating the optimization problems is just as important as solving them, if not more important.</p>
+</section>
+<section id="imitation-copying-isnt-understanding" class="level2">
+<h2 class="anchored" data-anchor-id="imitation-copying-isnt-understanding">Imitation: Copying Isn’t Understanding</h2>
+<p>While reinforcement learning tries to teach machines what we want them to do by maximizing a reward function, another approach, called imitation learning, is to show them what we want them to accomplish. However, Christian raises the question: does imitation really translate into learning what we really want? Christian explores this question with self-driving cars.</p>
+<p>I think we can all agree that having self-driving cars learn from experience by exploring actual streets can be quite disastrous. Learning by imitation, then, is preferable when it comes to ML models that drive cars. ALVINN (Autonomous Land Vehicle in a Neural Network) was an early prototype of self-driving cars, which learned how to steer a car very well by observing how a skilled driver would turn and steer a car (225). The problem, however, is that while it steered a car exceptionally well, it only learned how to perform well when it was driving well. When ALVINN made a small mistake, it couldn’t recover because it learned from drivers who rarely found themselves in situations that commonly result from error (229). In other words, while ALVINN imitated exceptionally well, it wasn’t able to learn the underlying principles of good steering–observing what people do isn’t equivalent to understanding why they do it or what values or principles their actions are meant to reflect.</p>
+<p>ALVINN, in some sense, was like a monkey that learned how to copy what we wanted very well, but struggled to understand the broader principles behind what it was imitating. When it comes to responsible data science with imitation learning, it isn’t enough to ask whether a model can replicate or imitate behavior. We really need to curate good learning examples so our models can generalize well to the uncountable number of scenarios that they will never see in training.</p>
+</section>
+<section id="questions" class="level2">
+<h2 class="anchored" data-anchor-id="questions">Questions</h2>
+<p>While Christian thoroughly explored the challenge of rigorously defining and representing complex human values, I feel like the question of how we determine what values we want our models to learn was left unanswered. Human values and goals are incredibly contextual and sometimes even contradictory. In a world with so many competing and conflicting values, how do we determine whose values an AI model should reflect, and how do we ensure a kind of equality or fairness in shaping what we want these AI models to accomplish?</p>
+</section>
+<section id="conclusions-and-takeways" class="level2">
+<h2 class="anchored" data-anchor-id="conclusions-and-takeways">Conclusions and Takeways</h2>
+<p>Something interesting about these three challenges that Christian brings up is that one of the limiting factors in helping our ML models accomplish what we actually want them to accomplish isn’t necessarily the sophistication of our algorithms, but our ability to critically examine what we are asking these machines to learn, optimize, and ultimately accomplish.</p>
+<p>Developing a machine learning model to accurately accomplish what we want and represent those values also requires us to first understand and articulate what those values actually are. AI, after all, is a reflection of us and our society. The data it learns from is a reflection of how we understand the world. The objectives reflect what we think we want it to accomplish. And the examples we want it to imitate reflect what we think are desirable behaviors.</p>
+<p>As someone interested in machine learning, these challenges are very relevant to the way I should approach modeling and optimization problems. I think it’s easy to be caught up in improving a model’s accuracy or in finding more sophisticated ways to optimize an objective, but I also need to scrutinize whether the objective I set up actually represents the problem I want to solve and test (beyond standard performance metrics) whether a model can really generalize to situations it has never seen outside its training data.</p>
+<p>In many ways, the limitations of AI reflect our own limitations. We can’t expect machines to perfectly understand our world in unbiased ways or accomplish our goals when we haven’t taken the time to critically examine those things ourselves. Perhaps the alignment problem isn’t simply pointing out our ML models’ inability to adequately capture our values, but rather, it highlights that our ability to examine and articulate what we want from these machines isn’t advancing at the same pace as these models. Making AI better may therefore require us to not only improve our algorithms, but also to become more critical and thoughtful about what we are asking them to learn from, what we want them to optimize, and what we want them to ultimately accomplish.</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
